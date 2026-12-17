@@ -348,7 +348,7 @@ export default function Admin() {
                 bot: b.bot || "nano",
                 botName: b.botName || "AI Bot",
                 amount: Number(b.amount || 0),
-                dailyPct: Number(b.dailyPct || (b.amount >= 100 ? 15 : 12)),
+                dailyPct: Number(b.dailyPct || (b.amount >= 100 ? 12 : 10)),
                 dailyReturn: Number(b.dailyReturn || 0),
                 activatedAt: Number(b.activatedAt || 0),
                 status: b.status || "active",
@@ -3591,7 +3591,7 @@ export default function Admin() {
                   className="input"
                   value={editPhone}
                   onChange={(e) => setEditPhone(e.target.value)}
-                  placeholder="+263..."
+                  placeholder="+98..."
                   style={{ width: "100%", padding: "9px 12px", fontSize: 13 }}
                 />
               </div>

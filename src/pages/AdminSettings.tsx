@@ -245,7 +245,7 @@ export function AdminSettings() {
             <div>
               <div style={{ fontSize: 14, fontWeight: 800, color: "#00a651" }}>Active Mining Window: 13:00 - 14:00 (1:00 PM - 2:00 PM)</div>
               <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
-                Bots yield 12% daily (&lt;$100) or 15% daily (&ge;$100). Users can claim once per calendar day during this window.
+                Bots yield 10% daily (&lt;$100) or 12% daily (&ge;$100). Users can claim once per calendar day during this window.
               </div>
             </div>
             <span style={{ padding: "4px 10px", borderRadius: 999, background: "#00a651", color: "#fff", fontSize: 11, fontWeight: 800 }}>

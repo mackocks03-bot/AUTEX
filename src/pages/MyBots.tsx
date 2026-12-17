@@ -94,8 +94,8 @@ export default function MyBots() {
         const list: ActiveBotRecord[] = Object.entries(val).map(([key, data]) => ({
           key,
           ...data,
-          dailyPct: data.dailyPct || (data.amount >= 100 ? 15 : 12),
-          dailyReturn: data.dailyReturn || data.amount * ((data.dailyPct || (data.amount >= 100 ? 15 : 12)) / 100),
+          dailyPct: data.dailyPct || (data.amount >= 100 ? 12 : 10),
+          dailyReturn: data.dailyReturn || data.amount * ((data.dailyPct || (data.amount >= 100 ? 12 : 10)) / 100),
         }));
         // sort by newest activation first
         list.sort((a, b) => b.activatedAt - a.activatedAt);
@@ -467,7 +467,7 @@ export default function MyBots() {
               No Active Bots Yet
             </div>
             <div style={{ fontSize: 13, color: "var(--muted)", maxWidth: 280, margin: "0 auto 20px", lineHeight: 1.5 }}>
-              Activate an AI trading bot to start earning automated 12% – 15% daily returns.
+              Activate an AI trading bot to start earning automated 10% – 12% daily returns.
             </div>
             <Link
               to="/bots"

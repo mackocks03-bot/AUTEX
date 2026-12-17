@@ -762,7 +762,7 @@ export default function Account() {
             </div>
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>Explore Bots Fleet</div>
-              <div style={{ fontSize: 11, color: "var(--muted)" }}>13 autonomous tiers · 12% - 15% daily</div>
+              <div style={{ fontSize: 11, color: "var(--muted)" }}>13 autonomous tiers · 10% - 12% daily</div>
             </div>
           </div>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

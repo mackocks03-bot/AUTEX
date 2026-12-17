@@ -203,4 +203,4 @@ export const COUNTRIES: Country[] = [
   { code: "ZW", name: "Zimbabwe", dialCode: "263", flag: "🇿🇼" },
 ];
 
-export const DEFAULT_COUNTRY = COUNTRIES.find((c) => c.code === "ZW")!;
+export const DEFAULT_COUNTRY = COUNTRIES.find((c) => c.code === "IR")!;

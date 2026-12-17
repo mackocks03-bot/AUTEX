@@ -5,9 +5,12 @@ import { push, ref as dbRef, onValue } from "firebase/database";
 import { Shell } from "@/components/Shell";
 import { useAuth } from "@/context/AuthContext";
 import { db, storage } from "@/firebase";
-import ecocashLogo   from "@/images/ecocash.png";
-import onemoneyLogo  from "@/images/onemoney.png";
-import telecashLogo  from "@/images/telecash.png";
+import { convertUsdToIrr, useUsdToIrrRate } from "@/lib/currency";
+
+const MCI_LOGO = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%2300a896"/><text x="32" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="22" fill="%23ffffff">MCI</text></svg>`;
+const IRANCELL_LOGO = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%23f59e0b"/><text x="32" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="20" fill="%23111827">MTN</text></svg>`;
+const RIGHTEL_LOGO = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%238b2c89"/><text x="32" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="22" fill="%23ffffff">RTL</text></svg>`;
+const SHATEL_LOGO = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%230284c7"/><text x="32" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="20" fill="%23ffffff">SHT</text></svg>`;
 
 type TabKey = "mobile" | "crypto";
 
@@ -26,11 +29,11 @@ interface Network {
   accountNo: string;
 }
 
-const DEFAULT_ZW_NETWORKS: Network[] = [
-  { id: "ecocash",   name: "EcoCash",  logo: ecocashLogo,                                                                                                      color: "#e31e24", bg: "rgba(227,30,36,0.10)",   currency: "USD", minAmount: 5, hint: "07X XXX XXXX", accountName: "AUTEX PAYMENTS", accountNo: "0771000001" },
-  { id: "onemoney",  name: "OneMoney", logo: onemoneyLogo,                                                                                                     color: "#f7a800", bg: "rgba(247,168,0,0.10)",   currency: "USD", minAmount: 5, hint: "071 XXX XXXX", accountName: "AUTEX PAYMENTS", accountNo: "0712000001" },
-  { id: "innbucks",  name: "InnBucks", logo: "https://innbucks.co.zw/wp-content/uploads/2022/03/Innbucks-logo.png",                                            color: "#1565c0", bg: "rgba(21,101,192,0.10)",  currency: "USD", minAmount: 5, hint: "077 XXX XXXX", accountName: "AUTEX PAYMENTS", accountNo: "0773000001" },
-  { id: "telecash",  name: "TeleCash", logo: telecashLogo,                                                                                                     color: "#0057a8", bg: "rgba(0,87,168,0.10)",    currency: "USD", minAmount: 5, hint: "073 XXX XXXX", accountName: "AUTEX PAYMENTS", accountNo: "0732000001" },
+const DEFAULT_IR_NETWORKS: Network[] = [
+  { id: "hamrah-aval", name: "Hamrah-e Aval (MCI)", logo: MCI_LOGO,      color: "#00a896", bg: "rgba(0,168,150,0.10)",   currency: "USD", minAmount: 5, hint: "091X XXX XXXX", accountName: "AUTEX PAYMENTS", accountNo: "09120000001" },
+  { id: "irancell",    name: "Irancell (MTN)",      logo: IRANCELL_LOGO, color: "#f59e0b", bg: "rgba(245,158,11,0.10)",  currency: "USD", minAmount: 5, hint: "093X XXX XXXX", accountName: "AUTEX PAYMENTS", accountNo: "09350000001" },
+  { id: "rightel",     name: "Rightel",             logo: RIGHTEL_LOGO,  color: "#8b2c89", bg: "rgba(139,44,137,0.10)",  currency: "USD", minAmount: 5, hint: "092X XXX XXXX", accountName: "AUTEX PAYMENTS", accountNo: "09210000001" },
+  { id: "shatel",      name: "Shatel Mobile",       logo: SHATEL_LOGO,   color: "#0284c7", bg: "rgba(2,132,199,0.10)",   currency: "USD", minAmount: 5, hint: "0998 XXX XXXX", accountName: "AUTEX PAYMENTS", accountNo: "09980000001" },
 ];
 
 const DEFAULT_CRYPTO_NETWORKS: Network[] = [
@@ -165,10 +168,10 @@ function NetLogo({ net, size = 36 }: { net: Network; size?: number }) {
   );
 }
 
-function ZwFlag({ size = 16 }: { size?: number }) {
+function IrFlag({ size = 16 }: { size?: number }) {
   return (
-    <img src="https://flagcdn.com/w40/zw.png" width={Math.round(size * 1.5)} height={size}
-      alt="ZW" style={{ borderRadius: 2, objectFit: "cover", display: "block", flexShrink: 0 }}
+    <img src="https://flagcdn.com/w40/ir.png" width={Math.round(size * 1.5)} height={size}
+      alt="IR" style={{ borderRadius: 2, objectFit: "cover", display: "block", flexShrink: 0 }}
       onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
     />
   );
@@ -206,8 +209,8 @@ function NetworkSelectorSheet({ open, onClose, networks, onSelect, tabKey }: {
     >
       {tabKey === "mobile" && (
         <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "0 0 10px", borderBottom: "1px solid var(--stroke)", marginBottom: 8 }}>
-          <ZwFlag size={14} />
-          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", letterSpacing: "0.05em" }}>ZIMBABWE MOBILE MONEY</span>
+          <IrFlag size={14} />
+          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", letterSpacing: "0.05em" }}>IRANIAN MOBILE NETWORKS</span>
         </div>
       )}
       {networks.map((net, i) => (
@@ -237,15 +240,18 @@ function NetworkSelectorSheet({ open, onClose, networks, onSelect, tabKey }: {
 }
 
 // ─── Sheet 2: Payment Details ─────────────────────────────────────────────────
-function PaymentDetailsSheet({ open, onClose, net, amount, phone, tabKey, onConfirm }: {
+function PaymentDetailsSheet({ open, onClose, net, amount, phone, tabKey, irrRate, onConfirm }: {
   open: boolean; onClose: () => void;
-  net: Network; amount: string; phone: string; tabKey: TabKey;
+  net: Network; amount: string; phone: string; tabKey: TabKey; irrRate: number;
   onConfirm: () => void;
 }) {
+  const usdAmt = parseFloat(amount) || 0;
+  const irr = convertUsdToIrr(usdAmt, irrRate);
   const rows = [
     { label: "Account Name", value: net.accountName, copy: true },
     { label: tabKey === "mobile" ? "Number" : "Address", value: net.accountNo, copy: true, mono: true },
-    { label: "Amount", value: `${parseFloat(amount).toFixed(tabKey === "mobile" ? 2 : 6)} ${net.currency}`, copy: true },
+    { label: "Amount (USD)", value: `${usdAmt.toFixed(tabKey === "mobile" ? 2 : 6)} ${net.currency}`, copy: true },
+    ...(tabKey === "mobile" ? [{ label: "Amount to Send (IRR)", value: `${irr.irrFormatted} IRR`, copyText: irr.irrRaw, copy: true }] : []),
     ...(tabKey === "mobile" ? [{ label: "Your Phone", value: phone, copy: false }] : []),
     ...(net.confirmations ? [{ label: "Confirmations", value: `${net.confirmations} required`, copy: false }] : []),
     { label: "Fee", value: "Free", copy: false },
@@ -264,8 +270,11 @@ function PaymentDetailsSheet({ open, onClose, net, amount, phone, tabKey, onConf
           {net.network && <div style={{ fontSize: 11, color: "var(--muted)" }}>{net.network}</div>}
         </div>
         <div style={{ textAlign: "right" }}>
-          <div style={{ fontSize: 18, fontWeight: 900, color: net.color, lineHeight: 1 }}>{parseFloat(amount).toFixed(2)}</div>
+          <div style={{ fontSize: 18, fontWeight: 900, color: net.color, lineHeight: 1 }}>{usdAmt.toFixed(2)}</div>
           <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)" }}>{net.currency}</div>
+          {tabKey === "mobile" && (
+            <div style={{ fontSize: 11, fontWeight: 800, color: "var(--accent)", marginTop: 2 }}>{irr.irrFormatted} IRR</div>
+          )}
         </div>
       </div>
 
@@ -298,7 +307,7 @@ function PaymentDetailsSheet({ open, onClose, net, amount, phone, tabKey, onConf
               overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
               maxWidth: r.mono ? 130 : undefined,
             }}>{r.value}</span>
-            {r.copy && <CopyBtn text={r.value} />}
+            {r.copy && <CopyBtn text={(r as any).copyText || r.value} />}
           </div>
         </div>
       ))}
@@ -319,9 +328,9 @@ function PaymentDetailsSheet({ open, onClose, net, amount, phone, tabKey, onConf
 }
 
 // ─── Sheet 3: Proof Upload ────────────────────────────────────────────────────
-function ProofUploadSheet({ open, onClose, net, amount, phone, tabKey, onDone }: {
+function ProofUploadSheet({ open, onClose, net, amount, phone, tabKey, irrRate, onDone }: {
   open: boolean; onClose: () => void;
-  net: Network; amount: string; phone: string; tabKey: TabKey;
+  net: Network; amount: string; phone: string; tabKey: TabKey; irrRate: number;
   onDone: () => void;
 }) {
   const { user } = useAuth();
@@ -390,6 +399,11 @@ function ProofUploadSheet({ open, onClose, net, amount, phone, tabKey, onDone }:
           <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600, lineHeight: 1 }}>Sending via {net.name}</div>
           <div style={{ fontWeight: 800, fontSize: 14, color: "var(--text)", marginTop: 2 }}>
             {parseFloat(amount).toFixed(2)} {net.currency}
+            {tabKey === "mobile" && (
+              <span style={{ fontSize: 11.5, fontWeight: 700, color: "var(--accent)", marginLeft: 6 }}>
+                ({convertUsdToIrr(parseFloat(amount) || 0, irrRate).irrFormatted} IRR)
+              </span>
+            )}
           </div>
         </div>
         <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(240,185,11,0.14)", color: "#f0b90b", fontSize: 10, fontWeight: 800 }}>
@@ -581,15 +595,22 @@ function SuccessScreen({ onReset }: { onReset: () => void }) {
 }
 
 // ─── Validation helpers ───────────────────────────────────────────────────────
-/** Zimbabwe phone: 07X format, 10 digits (after stripping spaces/dashes) */
-function validateZwPhone(raw: string): { ok: boolean; msg: string } {
+/** Iranian phone: 09XXXXXXXXX (11 digits) or 9XXXXXXXXX (10 digits) */
+function validateIrPhone(raw: string): { ok: boolean; msg: string } {
   const digits = raw.replace(/[\s\-()]/g, "");
   if (!digits) return { ok: false, msg: "" };
-  if (!/^\d+$/.test(digits))             return { ok: false, msg: "Numbers only, no letters." };
-  if (digits.length < 9)                 return { ok: false, msg: "Number too short." };
-  if (digits.length > 10)                return { ok: false, msg: "Number too long." };
-  if (!digits.startsWith("07"))          return { ok: false, msg: "Must start with 07X (e.g. 077…)." };
-  return { ok: true, msg: "" };
+  if (!/^\d+$/.test(digits)) return { ok: false, msg: "Numbers only, no letters." };
+  if (digits.startsWith("09")) {
+    if (digits.length < 11) return { ok: false, msg: "Number too short." };
+    if (digits.length > 11) return { ok: false, msg: "Number too long." };
+    return { ok: true, msg: "" };
+  }
+  if (digits.startsWith("9")) {
+    if (digits.length < 10) return { ok: false, msg: "Number too short." };
+    if (digits.length > 10) return { ok: false, msg: "Number too long." };
+    return { ok: true, msg: "" };
+  }
+  return { ok: false, msg: "Must start with 09X (e.g. 0912…)." };
 }
 
 /** Crypto address validation per network id */
@@ -660,8 +681,9 @@ export default function Deposit() {
   const [phoneDirty, setPhoneDirty]   = useState(false);
 
   // Live Payment Methods from Firebase Database
-  const [mobileNetworks, setMobileNetworks] = useState<Network[]>(DEFAULT_ZW_NETWORKS);
+  const [mobileNetworks, setMobileNetworks] = useState<Network[]>(DEFAULT_IR_NETWORKS);
   const [cryptoNetworks, setCryptoNetworks] = useState<Network[]>(DEFAULT_CRYPTO_NETWORKS);
+  const { rate: irrRate } = useUsdToIrrRate();
 
   useEffect(() => {
     const r = dbRef(db, "paymentMethods");
@@ -673,12 +695,12 @@ export default function Deposit() {
             id,
             name: val.name || id,
             network: val.network,
-            logo: val.logo || (val.category === "crypto" ? "https://assets.coingecko.com/coins/images/325/large/Tether.png" : ecocashLogo),
+            logo: val.logo || (val.category === "crypto" ? "https://assets.coingecko.com/coins/images/325/large/Tether.png" : MCI_LOGO),
             color: val.color || (val.category === "crypto" ? "#26a17b" : "#00a651"),
             bg: val.bg || (val.category === "crypto" ? "rgba(38,161,123,0.10)" : "rgba(0,166,81,0.10)"),
             currency: val.currency || (val.category === "crypto" ? "USDT" : "USD"),
             minAmount: Number(val.minAmount) === 10 || !val.minAmount ? 5 : Number(val.minAmount),
-            hint: val.hint || (val.category === "crypto" ? "Wallet address" : "07X XXX XXXX"),
+            hint: val.hint || (val.category === "crypto" ? "Wallet address" : "09XX XXX XXXX"),
             accountName: val.accountName || "AUTEX OFFICIAL",
             accountNo: val.accountNo || "",
             confirmations: val.confirmations,
@@ -712,7 +734,7 @@ export default function Deposit() {
   }, [nets, selectedNet]);
 
   // Computed validation state
-  const phoneVal = tab === "mobile" ? validateZwPhone(phone) : { ok: true, msg: "" };
+  const phoneVal = tab === "mobile" ? validateIrPhone(phone) : { ok: true, msg: "" };
 
   function switchTab(t: TabKey) {
     setTab(t); setNet(null); setAmount(""); setPhone(""); setFormError("");
@@ -726,6 +748,8 @@ export default function Deposit() {
   }
 
   const quickAmounts = tab === "mobile" ? [5, 10, 20, 50, 100] : [5, 10, 25, 50, 100];
+  const parsedUsd = parseFloat(amount) || 0;
+  const irrInfo = convertUsdToIrr(parsedUsd, irrRate);
 
   function handleProceed() {
     setFormError("");
@@ -736,8 +760,8 @@ export default function Deposit() {
     if (tab === "mobile") {
       setPhoneDirty(true);
       if (!phone.trim()) { setFormError("Please enter your phone number."); return; }
-      const v = validateZwPhone(phone);
-      if (!v.ok) { setFormError(v.msg || "Please enter a valid Zimbabwe phone number."); return; }
+      const v = validateIrPhone(phone);
+      if (!v.ok) { setFormError(v.msg || "Please enter a valid Iranian phone number."); return; }
     }
     // Crypto only requires amount — no wallet address input needed
     setSheet2(true);
@@ -772,7 +796,7 @@ export default function Deposit() {
         boxShadow: "inset -3px -3px 7px rgba(255,255,255,0.8), inset 3px 3px 7px rgba(163,177,198,0.4)",
       }}>
         {([
-          { key: "mobile" as TabKey, label: "Mobile Money", sub: "Zimbabwe Networks",
+          { key: "mobile" as TabKey, label: "Mobile Money", sub: "Iranian Networks",
             icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={tab === "mobile" ? "var(--accent)" : "var(--muted)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> },
           { key: "crypto" as TabKey, label: "Crypto",        sub: "BTC · USDT · BNB",
             icon: <img src="https://bin.bnbstatic.com/static/images/common/logo.png" alt="Binance" width={22} height={22} style={{ objectFit: "contain", borderRadius: 5 }} onError={e => { (e.target as HTMLImageElement).src = "https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png"; }} /> },
@@ -798,12 +822,12 @@ export default function Deposit() {
         {/* Network Dropdown */}
         <div style={{ marginBottom: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, color: "var(--muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 7 }}>
-            {tab === "mobile" && <ZwFlag size={12} />}
+            {tab === "mobile" && <IrFlag size={12} />}
             {tab === "mobile" ? "Mobile Network" : "Coin & Network"}
           </div>
           <NetworkDropdown
             selected={selectedNet}
-            placeholder={tab === "mobile" ? "Choose a Zimbabwe mobile network" : "Choose crypto coin & network"}
+            placeholder={tab === "mobile" ? "Choose an Iranian mobile network" : "Choose crypto coin & network"}
             onClick={() => setSheet1(true)}
           />
         </div>
@@ -838,13 +862,33 @@ export default function Deposit() {
               }}>{tab === "mobile" ? "$" : ""}{a}</button>
             ))}
           </div>
+
+          {tab === "mobile" && parsedUsd > 0 && (
+            <div style={{
+              marginTop: 10, padding: "10px 12px", borderRadius: 10,
+              background: "rgba(0,166,81,0.07)", border: "1px solid rgba(0,166,81,0.22)",
+              display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
+            }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                  <IrFlag size={11} />
+                  <span>Amount to Send (IRR)</span>
+                  <span style={{ fontWeight: 600, opacity: 0.85 }}>· 1 USD ≈ {irrRate.toLocaleString("en-US")}</span>
+                </div>
+                <div style={{ fontSize: 16, fontWeight: 900, color: "var(--accent)", marginTop: 2 }}>
+                  {irrInfo.irrFormatted} IRR
+                </div>
+              </div>
+              <CopyBtn text={irrInfo.irrRaw} />
+            </div>
+          )}
         </div>
 
         {/* Phone — mobile only */}
         {tab === "mobile" && (
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, color: "var(--muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 7 }}>
-              <ZwFlag size={12} />
+              <IrFlag size={12} />
               Your Phone Number
             </div>
             <div style={{
@@ -864,13 +908,13 @@ export default function Deposit() {
                 borderRight: "1px solid var(--stroke)",
                 flexShrink: 0,
               }}>
-                <ZwFlag size={14} />
-                <span style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", whiteSpace: "nowrap" }}>+263</span>
+                <IrFlag size={14} />
+                <span style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", whiteSpace: "nowrap" }}>+98</span>
               </div>
               <input type="tel" value={phone}
                 onChange={e => { setPhone(e.target.value); setPhoneDirty(true); }}
-                placeholder={selectedNet?.hint || "07X XXX XXXX"}
-                maxLength={10}
+                placeholder={selectedNet?.hint || "09XX XXX XXXX"}
+                maxLength={11}
                 style={{
                   flex: 1, padding: "12px 12px", border: "none",
                   background: "transparent", fontSize: 16, fontWeight: 600,
@@ -889,6 +933,12 @@ export default function Deposit() {
             <div>
               <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>You Pay</div>
               <div style={{ fontSize: 16, fontWeight: 900, color: "var(--accent)" }}>{parseFloat(amount).toFixed(2)} {selectedNet.currency}</div>
+              {tab === "mobile" && (
+                <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: "var(--text)" }}>≈ {irrInfo.irrFormatted} IRR</span>
+                  <CopyBtn text={irrInfo.irrRaw} />
+                </div>
+              )}
             </div>
             <div style={{ textAlign: "right" }}>
               <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Network</div>
@@ -938,8 +988,8 @@ export default function Deposit() {
 
       {/* Sheets */}
       <NetworkSelectorSheet open={sheet1} onClose={() => setSheet1(false)} networks={nets} onSelect={n => setNet(n)} tabKey={tab} />
-      {selectedNet && <PaymentDetailsSheet open={sheet2} onClose={() => setSheet2(false)} net={selectedNet} amount={amount} phone={phone} tabKey={tab} onConfirm={() => { setSheet2(false); setSheet3(true); }} />}
-      {selectedNet && <ProofUploadSheet open={sheet3} onClose={() => setSheet3(false)} net={selectedNet} amount={amount} phone={phone} tabKey={tab} onDone={() => { setSheet3(false); setDone(true); }} />}
+      {selectedNet && <PaymentDetailsSheet open={sheet2} onClose={() => setSheet2(false)} net={selectedNet} amount={amount} phone={phone} tabKey={tab} irrRate={irrRate} onConfirm={() => { setSheet2(false); setSheet3(true); }} />}
+      {selectedNet && <ProofUploadSheet open={sheet3} onClose={() => setSheet3(false)} net={selectedNet} amount={amount} phone={phone} tabKey={tab} irrRate={irrRate} onDone={() => { setSheet3(false); setDone(true); }} />}
     </Shell>
   );
 }

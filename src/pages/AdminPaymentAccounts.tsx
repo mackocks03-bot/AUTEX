@@ -24,11 +24,16 @@ export interface PaymentMethodItem {
 }
 
 // Preset logos for quick one-tap selection
+const MCI_LOGO = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%2300a896"/><text x="32" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="22" fill="%23ffffff">MCI</text></svg>`;
+const IRANCELL_LOGO = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%23f59e0b"/><text x="32" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="20" fill="%23111827">MTN</text></svg>`;
+const RIGHTEL_LOGO = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%238b2c89"/><text x="32" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="22" fill="%23ffffff">RTL</text></svg>`;
+const SHATEL_LOGO = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%230284c7"/><text x="32" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="20" fill="%23ffffff">SHT</text></svg>`;
+
 const LOGO_PRESETS = [
-  { name: "EcoCash", url: "/assets/ecocash-CHHvbg1s.png", color: "#e31e24", category: "mobile" },
-  { name: "OneMoney", url: "/assets/onemoney-6fa-RLkc.png", color: "#f7a800", category: "mobile" },
-  { name: "TeleCash", url: "/assets/telecash-DWcJuOSx.png", color: "#0057a8", category: "mobile" },
-  { name: "InnBucks", url: "https://innbucks.co.zw/wp-content/uploads/2022/03/Innbucks-logo.png", color: "#1565c0", category: "mobile" },
+  { name: "Hamrah-e Aval (MCI)", url: MCI_LOGO, color: "#00a896", category: "mobile" },
+  { name: "Irancell (MTN)", url: IRANCELL_LOGO, color: "#f59e0b", category: "mobile" },
+  { name: "Rightel", url: RIGHTEL_LOGO, color: "#8b2c89", category: "mobile" },
+  { name: "Shatel Mobile", url: SHATEL_LOGO, color: "#0284c7", category: "mobile" },
   { name: "Binance", url: "https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png", color: "#F3BA2F", category: "crypto" },
   { name: "Tether (USDT)", url: "https://assets.coingecko.com/coins/images/325/large/Tether.png", color: "#26a17b", category: "crypto" },
   { name: "Bitcoin (BTC)", url: "https://assets.coingecko.com/coins/images/1/large/bitcoin.png", color: "#F7931A", category: "crypto" },
@@ -37,66 +42,66 @@ const LOGO_PRESETS = [
 
 const DEFAULT_METHODS: PaymentMethodItem[] = [
   {
-    id: "ecocash",
-    name: "EcoCash",
+    id: "hamrah-aval",
+    name: "Hamrah-e Aval (MCI)",
     category: "mobile",
     accountName: "AUTEX PAYMENTS",
-    accountNo: "0771000001",
+    accountNo: "09120000001",
     currency: "USD",
     minAmount: 5,
-    color: "#e31e24",
-    bg: "rgba(227,30,36,0.10)",
-    logo: "/assets/ecocash-CHHvbg1s.png",
-    hint: "07X XXX XXXX",
-    instructions: "Send USD to the Merchant/EcoCash number above and upload your transaction SMS/receipt screenshot.",
+    color: "#00a896",
+    bg: "rgba(0,168,150,0.10)",
+    logo: MCI_LOGO,
+    hint: "091X XXX XXXX",
+    instructions: "Send USD to the Hamrah-e Aval (MCI) number above and upload your transaction SMS/receipt screenshot.",
     enabled: true,
     order: 1,
   },
   {
-    id: "onemoney",
-    name: "OneMoney",
+    id: "irancell",
+    name: "Irancell (MTN)",
     category: "mobile",
     accountName: "AUTEX PAYMENTS",
-    accountNo: "0712000001",
+    accountNo: "09350000001",
     currency: "USD",
     minAmount: 5,
-    color: "#f7a800",
-    bg: "rgba(247,168,0,0.10)",
-    logo: "/assets/onemoney-6fa-RLkc.png",
-    hint: "071 XXX XXXX",
-    instructions: "Send USD to the OneMoney number above and upload your SMS receipt.",
+    color: "#f59e0b",
+    bg: "rgba(245,158,11,0.10)",
+    logo: IRANCELL_LOGO,
+    hint: "093X XXX XXXX",
+    instructions: "Send USD to the Irancell number above and upload your SMS receipt.",
     enabled: true,
     order: 2,
   },
   {
-    id: "innbucks",
-    name: "InnBucks",
+    id: "rightel",
+    name: "Rightel",
     category: "mobile",
     accountName: "AUTEX PAYMENTS",
-    accountNo: "0773000001",
+    accountNo: "09210000001",
     currency: "USD",
     minAmount: 5,
-    color: "#1565c0",
-    bg: "rgba(21,101,192,0.10)",
-    logo: "https://innbucks.co.zw/wp-content/uploads/2022/03/Innbucks-logo.png",
-    hint: "077 XXX XXXX",
-    instructions: "Deposit to InnBucks account and provide proof screenshot.",
+    color: "#8b2c89",
+    bg: "rgba(139,44,137,0.10)",
+    logo: RIGHTEL_LOGO,
+    hint: "092X XXX XXXX",
+    instructions: "Deposit to Rightel account and provide proof screenshot.",
     enabled: true,
     order: 3,
   },
   {
-    id: "telecash",
-    name: "TeleCash",
+    id: "shatel",
+    name: "Shatel Mobile",
     category: "mobile",
     accountName: "AUTEX PAYMENTS",
-    accountNo: "0732000001",
+    accountNo: "09980000001",
     currency: "USD",
     minAmount: 5,
-    color: "#0057a8",
-    bg: "rgba(0,87,168,0.10)",
-    logo: "/assets/telecash-DWcJuOSx.png",
-    hint: "073 XXX XXXX",
-    instructions: "Transfer USD to TeleCash number and submit confirmation receipt.",
+    color: "#0284c7",
+    bg: "rgba(2,132,199,0.10)",
+    logo: SHATEL_LOGO,
+    hint: "0998 XXX XXXX",
+    instructions: "Transfer USD to Shatel Mobile number and submit confirmation receipt.",
     enabled: true,
     order: 4,
   },
@@ -664,7 +669,7 @@ export function AdminPaymentAccounts() {
                   style={{ width: "100%", marginTop: 4 }}
                   value={editingItem.name}
                   onChange={e => setEditingItem({ ...editingItem, name: e.target.value })}
-                  placeholder="e.g. EcoCash, Binance Pay, USDT"
+                  placeholder="e.g. Hamrah-e Aval, Irancell, Binance Pay, USDT"
                   required
                 />
               </div>
@@ -693,7 +698,7 @@ export function AdminPaymentAccounts() {
                   style={{ width: "100%", marginTop: 4, fontFamily: "monospace", fontSize: 13 }}
                   value={editingItem.accountNo}
                   onChange={e => setEditingItem({ ...editingItem, accountNo: e.target.value.trim() })}
-                  placeholder={editingItem.category === "crypto" ? "e.g. Txyz... or Binance Pay ID" : "e.g. 0771000001"}
+                  placeholder={editingItem.category === "crypto" ? "e.g. Txyz... or Binance Pay ID" : "e.g. 09120000001"}
                   required
                 />
               </div>

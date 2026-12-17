@@ -317,7 +317,7 @@ function BotCard({ bot, onActivate }: {
         {/* Daily percentage badge */}
         <div style={{
           background: "rgba(0,0,0,0.3)",
-          border: `1px solid ${bot.dailyPct >= 15 ? "rgba(34,211,238,0.5)" : "rgba(14,203,129,0.5)"}`,
+          border: `1px solid ${bot.dailyPct >= 12 ? "rgba(34,211,238,0.5)" : "rgba(14,203,129,0.5)"}`,
           borderRadius: 8,
           padding: "3px 8px",
           display: "flex",
@@ -325,7 +325,7 @@ function BotCard({ bot, onActivate }: {
           gap: 4,
           boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
         }}>
-          <span style={{ fontSize: 13, fontWeight: 900, color: bot.dailyPct >= 15 ? "#22d3ee" : "#0ecb81" }}>
+          <span style={{ fontSize: 13, fontWeight: 900, color: bot.dailyPct >= 12 ? "#22d3ee" : "#0ecb81" }}>
             +{bot.dailyPct}%
           </span>
           <span style={{ fontSize: 9, color: "rgba(255,255,255,0.75)", fontWeight: 700 }}>DAILY</span>
@@ -355,7 +355,7 @@ function BotCard({ bot, onActivate }: {
           boxShadow: "inset 2px 2px 5px rgba(163,177,198,0.3), inset -2px -2px 5px rgba(255,255,255,0.8)",
         }}>
           <span style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Daily Return ({bot.dailyPct}%)</span>
-          <span style={{ fontSize: 14, fontWeight: 800, color: bot.dailyPct >= 15 ? "#0284c7" : "#00a651" }}>
+          <span style={{ fontSize: 14, fontWeight: 800, color: bot.dailyPct >= 12 ? "#0284c7" : "#00a651" }}>
             +${fmtFull(dailyReturn)} / day
           </span>
         </div>
@@ -747,7 +747,7 @@ export default function Bots() {
             <span style={{ fontSize: 13 }}>⚡</span>
           </div>
           <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.45 }}>
-            Automated daily returns: <strong style={{ color: "#00a651" }}>12% daily</strong> (under $100) and <strong style={{ color: "#0284c7" }}>15% daily</strong> ($100 & above). Mining window: <strong style={{ color: "var(--text)" }}>1:00 PM – 2:00 PM daily</strong>.
+            Automated daily returns: <strong style={{ color: "#00a651" }}>10% daily</strong> (under $100) and <strong style={{ color: "#0284c7" }}>12% daily</strong> ($100 & above). Mining window: <strong style={{ color: "var(--text)" }}>1:00 PM – 2:00 PM daily</strong>.
           </div>
         </div>
 
